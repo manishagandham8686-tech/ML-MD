@@ -1,3 +1,4 @@
+
 # test_model.py
 
 import os
@@ -7,27 +8,8 @@ import pandas as pd
 import pytest
 
 from sklearn.datasets import load_breast_cancer
+from predict import make_prediction
 
-try:
-    from predict import make_prediction
-except ModuleNotFoundError:
-    # Fallback if running in a notebook environment where 'predict' module is already in globals
-    if 'make_prediction' in globals():
-        make_prediction = globals()['make_prediction']
-    else:
-        # Define a fallback implementation based on the active kernel state metadata
-        def make_prediction(model, sample_data):
-            predictions = model.predict(sample_data)
-            probabilities = model.predict_proba(sample_data)
-            # Map 0 to Malignant and 1 to Benign (or vice-versa depending on your label encoding)
-            pred_label = "Benign" if predictions[0] == 1 else "Malignant"
-            return {
-                "prediction": pred_label,
-                "probabilities": {
-                    "malignant": float(probabilities[0][0]),
-                    "benign": float(probabilities[0][1])
-                }
-            }
 
 MODEL_PATH = "best_model.joblib"
 
