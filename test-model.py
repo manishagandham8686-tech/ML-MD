@@ -27,7 +27,7 @@ def test_model_prediction(model, sample_data):
 # Test-3:check prediction dimensions
 def test_prediction_shape(model, sample_data):
   predictions = model.predict(sample_data)
-  asssert len(predictions) == len(sample_data)
+  assert len(predictions) == len(sample_data)
 # Test-4:check valid prediction labels
 def test_prediction_values(model, sample_data):
   predictions = model.predict(sample_data)
@@ -46,7 +46,7 @@ def test_model_pipeline(model):
   assert "model" in model.named_steps
 # Test-7:check reusable prediction function
 def test_make_prediction(model, sample_data):
-  output = make_prediction9model, sample_data)
+  output = make_prediction(model, sample_data)
   assert "prediction" in output
   assert output["prediction"] in {"Malignant", "Benign"}
 # Test-8:check probabilities returned by prediction function
