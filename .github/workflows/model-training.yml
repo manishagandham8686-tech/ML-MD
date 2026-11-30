@@ -1,6 +1,8 @@
-%%writefile train-pipeline.yml
-name: Automated Model Training
-on:
+
+
+name : Automated Model Training
+
+on :
   push:
     branches: ["main"]
   pull_request:
