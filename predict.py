@@ -3,7 +3,7 @@ import pandas as pd
 from sklearn.datasets import load_breast_cancer
 
 
-def load_model(model_path="best_model.joblib"):
+def load_model(model_path = "best_model.joblib"):
     """Load and return a trained model."""
     return joblib.load(model_path)
 
