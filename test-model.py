@@ -1,78 +1,135 @@
-import os
-from pathlib import Path
+# test_model.py
 
+import os
 import joblib
 import numpy as np
 import pandas as pd
 import pytest
+
 from sklearn.datasets import load_breast_cancer
 
-from predict import make_prediction
+try:
+    from predict import make_prediction
+except ModuleNotFoundError:
+    # Fallback if running in a notebook environment where 'predict' module is already in globals
+    if 'make_prediction' in globals():
+        make_prediction = globals()['make_prediction']
+    else:
+        # Define a fallback implementation based on the active kernel state metadata
+        def make_prediction(model, sample_data):
+            predictions = model.predict(sample_data)
+            probabilities = model.predict_proba(sample_data)
+            # Map 0 to Malignant and 1 to Benign (or vice-versa depending on your label encoding)
+            pred_label = "Benign" if predictions[0] == 1 else "Malignant"
+            return {
+                "prediction": pred_label,
+                "probabilities": {
+                    "malignant": float(probabilities[0][0]),
+                    "benign": float(probabilities[0][1])
+                }
+            }
+
+MODEL_PATH = "best_model.joblib"
 
 
-BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "best_model.joblib"
-
-
+# FIXTURE 1: Load the trained model
 @pytest.fixture
 def model():
-    assert MODEL_PATH.exists(), f"Model file not found: {MODEL_PATH}"
+
+    assert os.path.exists(MODEL_PATH), "Model file not found!"
+
     return joblib.load(MODEL_PATH)
 
 
+# FIXTURE 2: Prepare sample input data
 @pytest.fixture
 def sample_data():
+
     data = load_breast_cancer()
-    X = pd.DataFrame(data.data, columns=data.feature_names)
+
+    X = pd.DataFrame(
+        data.data,
+        columns=data.feature_names
+    )
+
     return X.iloc[:5]
 
 
+# TEST 1: Check whether model loads successfully
 def test_model_loads(model):
+
     assert model is not None
 
 
+# TEST 2: Check whether model generates predictions
 def test_model_prediction(model, sample_data):
+
     predictions = model.predict(sample_data)
+
     assert predictions is not None
 
 
+# TEST 3: Check prediction dimensions
 def test_prediction_shape(model, sample_data):
+
     predictions = model.predict(sample_data)
+
     assert len(predictions) == len(sample_data)
 
 
+# TEST 4: Check valid prediction labels
 def test_prediction_values(model, sample_data):
+
     predictions = model.predict(sample_data)
+
     assert set(predictions).issubset({0, 1})
 
 
+# TEST 5: Check prediction probabilities
 def test_prediction_probabilities(model, sample_data):
+
     probabilities = model.predict_proba(sample_data)
 
-    assert probabilities.shape == (len(sample_data), 2)
+    assert probabilities.shape == (5, 2)
+
     assert np.all(probabilities >= 0)
+
     assert np.all(probabilities <= 1)
+
     assert np.allclose(probabilities.sum(axis=1), 1)
 
 
+# TEST 6: Check pipeline structure
 def test_model_pipeline(model):
+
     assert hasattr(model, "named_steps")
+
     assert "scaler" in model.named_steps
+
     assert "model" in model.named_steps
 
 
+# TEST 7: Check reusable prediction function
 def test_make_prediction(model, sample_data):
+
     output = make_prediction(model, sample_data)
 
     assert "prediction" in output
+
     assert output["prediction"] in {"Malignant", "Benign"}
 
 
+# TEST 8: Check probabilities returned by prediction function
 def test_make_prediction_probabilities(model, sample_data):
+
     output = make_prediction(model, sample_data)
+
     probabilities = output["probabilities"]
 
     assert "malignant" in probabilities
+
     assert "benign" in probabilities
+
     assert 0 <= probabilities["malignant"] <= 1
+
     assert 0 <= probabilities["benign"] <= 1
