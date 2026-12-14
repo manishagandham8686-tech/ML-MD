@@ -17,14 +17,14 @@ jobs:
         with: 
           python-version: '3.11'
           
-      - name: install libraries
+      - name: Install libraries
         run: pip install pandas numpy scikit-learn
 
       - name: Run PCA program
         run: python pca_validation.py
 
       - name: upload PCA output
-        uses: actions/upload.artifact@v6
+        uses: actions/upload-artifact@v6
         with: 
           name: PCA-OUTPUT
           path: pca_output.csv
