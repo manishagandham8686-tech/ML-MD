@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with: 
           python-version: '3.11'
           
@@ -24,7 +24,7 @@ jobs:
         run: python pca_validation.py
 
       - name: upload PCA output
-        uses: actions/upload.artifact@v4
+        uses: actions/upload.artifact@v6
         with: 
           name: PCA-OUTPUT
         -path: pca_output.csv
