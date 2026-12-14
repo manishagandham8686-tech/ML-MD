@@ -27,5 +27,5 @@ jobs:
         uses: actions/upload.artifact@v6
         with: 
           name: PCA-OUTPUT
-        -path: pca_output.csv
+          path: pca_output.csv
         
